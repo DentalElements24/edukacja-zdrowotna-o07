@@ -446,7 +446,7 @@ function perm(key, n){
   return S.perm[key];
 }
 const FOLD={"Ą":"A","Ć":"C","Ę":"E","Ł":"L","Ń":"N","Ó":"O","Ś":"S","Ź":"Z","Ż":"Z","Ä":"A","Ö":"O","Ü":"U","ß":"SS","Á":"A","É":"E","Í":"I","Ñ":"N","Ú":"U"};
-const norm = s => String(s||"").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻÄÖÜßÁÉÍÑÚ]/g,c=>FOLD[c]||c).replace(/AE/g,"A").replace(/OE/g,"O").replace(/UE/g,"U").replace(/[\s.,'’_\-]/g,"").replace(/^0+(?=.)/,"");
+const norm = s => String(s||"").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻÄÖÜßÁÉÍÑÚ]/g,c=>FOLD[c]||c).replace(/AE/g,"A").replace(/OE/g,"O").replace(/UE/g,"U").replace(/,/g,".").replace(/[−–]/g,"-").replace(/[\s'’_]/g,"").replace(/-(?!\d)/g,"").replace(/\.$/,"").replace(/^0+(?=\d)/,"");
 
 // ---------- scoring ----------
 function partResult(p, a){
@@ -580,11 +580,11 @@ function renderPart(key, p, box, checked){
     p.rows.forEach((r,i)=>{
       const row=document.createElement("div"); row.className="inrow";
       if (r.pre) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.pre))}</span>`);
-      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode=r.text?"text":"numeric"; if(r.text) inp.autocapitalize="none"; inp.autocomplete="off"; inp.spellcheck=false;
+      const inp=document.createElement("input"); inp.id=`${key}_i${i}`; inp.inputMode=r.text?"text":"decimal"; if(r.text) inp.autocapitalize="none"; inp.autocomplete="off"; inp.spellcheck=false;
       inp.value=(a&&a[i])||""; inp.disabled=checked; inp.placeholder="…";
       inp.oninput=()=>{ const v=(a||Array(p.rows.length).fill("")).slice(); v[i]=inp.value; S.ans[key]=v; a=v; save(); };
       inp.onblur=()=>renderHeader();
-      row.appendChild(inp);
+      row.appendChild(inp); if (r.post) row.insertAdjacentHTML("beforeend", `<span>${esc(L(r.post))}</span>`);
       if (checked){
         const v=norm(a&&a[i]); const main=L(r.ans).map(norm).includes(v); const alt=L(r.alt||[]).map(norm).includes(v);
         inp.className = (main||alt) ? "is-ok" : "is-bad";
